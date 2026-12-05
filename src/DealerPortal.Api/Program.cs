@@ -1,6 +1,7 @@
 using DealerPortal.Api.Security;
 using DealerPortal.Application.Abstractions;
 using DealerPortal.Application.Orders.Commands.CancelOrder;
+using DealerPortal.Application.Orders.Commands.CreateOrder;
 using DealerPortal.Infrastructure.Persistence;
 using DealerPortal.Infrastructure.Services;
 using FluentValidation;
@@ -17,6 +18,7 @@ builder.Services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<De
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<CancelOrderCommand>());
 builder.Services.AddScoped<IValidator<CancelOrderCommand>, CancelOrderValidator>();
+builder.Services.AddScoped<IValidator<CreateOrderCommand>, CreateOrderValidator>();
 builder.Services.AddAuthentication("Demo").AddScheme<AuthenticationSchemeOptions, DemoAuthenticationHandler>("Demo", _ => { });
 builder.Services.AddAuthorization();
 

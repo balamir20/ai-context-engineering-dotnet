@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -62,5 +63,44 @@ public sealed class ApiTests
         response.EnsureSuccessStatusCode();
         using var json = JsonDocument.Parse(await client.GetStringAsync("/api/orders"));
         Assert.Equal("Cancelled", json.RootElement[0].GetProperty("status").GetString());
+    }
+
+    [Fact]
+    public async Task CreateOrder_WithMultipleLines_CreatesOrderForAuthenticatedDealer()
+    {
+        using var factory = Factory();
+        using var client = Client(factory, "dealer-one-demo");
+        using var content = new StringContent(
+            "{\"lines\":[{\"productId\":101,\"quantity\":2},{\"productId\":102,\"quantity\":1}]}",
+            Encoding.UTF8, "application/json");
+
+        using var response = await client.PostAsync("/api/orders", content);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        using var created = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal(1, created.RootElement.GetProperty("dealerId").GetInt32());
+        Assert.Equal("Pending", created.RootElement.GetProperty("status").GetString());
+        Assert.Equal(2750m, created.RootElement.GetProperty("total").GetDecimal());
+
+        using var details = JsonDocument.Parse(await client.GetStringAsync(
+            $"/api/orders/{created.RootElement.GetProperty("id").GetInt32()}?dealerId=1"));
+        Assert.Equal(2, details.RootElement.GetProperty("lines").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task CreateOrder_WithoutLines_ReturnsBadRequest()
+    {
+        using var factory = Factory();
+        using var client = Client(factory, "dealer-one-demo");
+        using var content = new StringContent("{\"lines\":[]}", Encoding.UTF8, "application/json");
+
+        using var response = await client.PostAsync("/api/orders", content);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        using var nullLineContent = new StringContent("{\"lines\":[null]}", Encoding.UTF8, "application/json");
+        using var nullLineResponse = await client.PostAsync("/api/orders", nullLineContent);
+
+        Assert.Equal(HttpStatusCode.BadRequest, nullLineResponse.StatusCode);
     }
 }
