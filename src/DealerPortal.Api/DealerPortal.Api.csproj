@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../../src/DealerPortal.Application/DealerPortal.Application.csproj" />
+    <ProjectReference Include="../../src/DealerPortal.Infrastructure/DealerPortal.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

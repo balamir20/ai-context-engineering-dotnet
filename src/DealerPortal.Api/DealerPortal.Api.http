@@ -1,0 +1,24 @@
+@baseUrl = http://localhost:5084
+
+GET {{baseUrl}}/api/products
+Authorization: Bearer dealer-one-demo
+
+###
+GET {{baseUrl}}/api/orders
+Authorization: Bearer dealer-one-demo
+
+###
+GET {{baseUrl}}/api/orders
+Authorization: Bearer dealer-two-demo
+
+###
+GET {{baseUrl}}/api/orders/1?dealerId=1
+Authorization: Bearer dealer-one-demo
+
+###
+POST {{baseUrl}}/api/orders/1/cancel
+Authorization: Bearer dealer-one-demo
+
+###
+GET {{baseUrl}}/api/reports/orders
+Authorization: Bearer admin-demo
